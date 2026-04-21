@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genshin Impact – Personazų trackeris</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Nunito:wght@400;600;700&display=swap');
+    :root {
+      --bg-dark: #0f0e17;
+      --bg-card: #1a1926;
+      --accent-gold: #c9a227;
+      --accent-gold-dim: #a68b2e;
+      --text: #e8e4dc;
+      --text-dim: #9a9590;
+      --neturiu: #6b7280;
+      --neparuostas: #d97706;
+      --paruostas: #059669;
+      --border: #2d2a3d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(201, 162, 39, 0.08), transparent),
+                        linear-gradient(180deg, var(--bg-dark) 0%, #15141f 100%);
+    }
+    .header {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.75rem;
+      color: var(--accent-gold);
+      text-shadow: 0 0 20px rgba(201, 162, 39, 0.3);
+    }
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 1rem;
+      background: rgba(0,0,0,0.2);
+    }
+    .filter-btn {
+      font-family: inherit;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { background: var(--border); }
+    .filter-btn.active { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+    }
+    .stats span { font-weight: 700; color: var(--text); }
+    .container { max-width: 1400px; margin: 0 auto; padding: 1rem; }
+    .region-title {
+      font-family: 'Cinzel', serif;
+      color: var(--accent-gold-dim);
+      font-size: 1.1rem;
+      margin: 1.5rem 0 0.75rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    .card-img {
+      width: 100%;
+      aspect-ratio: 1;
+      background: linear-gradient(145deg, #252235 0%, #1a1926 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--accent-gold-dim);
+      position: relative;
+      overflow: hidden;
+    }
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-body { padding: 0.75rem; }
+    .card-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      color: var(--text);
+    }
+    .card-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .state-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+    }
+    .state-btn {
+      font-family: inherit;
+      font-size: 0.7rem;
+      padding: 0.4rem 2px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .neparuostas-checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .neparuostas-checks label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .neparuostas-checks input { cursor: pointer; accent-color: var(--neparuostas); }
+    .neparuostas-checks.hidden { display: none; }
+    .state-btn.neturiu {
+      background: var(--neturiu);
+      color: #fff;
+    }
+    .state-btn.neturiu.active { box-shadow: 0 0 0 2px #fff; }
+    .state-btn.neparuostas {
+      background: var(--neparuostas);
+      color: #fff;
+    }
+    .state-btn.neparuostas.active { box-shadow: 0 0 0 2px #fff; }
+    .state-btn.paruostas {
+      background: var(--paruostas);
+      color: #fff;
+    }
+    .state-btn.paruostas.active { box-shadow: 0 0 0 2px #fff; }
+    .state-btn:hover { filter: brightness(1.15); }
+    .card.state-neturiu .card-img { opacity: 0.5; }
+    .card.state-neparuostas .card-img { border-bottom: 3px solid var(--neparuostas); }
+    .card.state-paruostas .card-img { border-bottom: 3px solid var(--paruostas); }
+    .card.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>⚔ Genshin Impact – Personazų trackeris</h1>
+    <p style="color: var(--text-dim); font-size: 0.9rem; margin-top: 0.25rem;">Pažymėk: Neturiu · Neparuostas · Paruostas</p>
+  </header>
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">Visi</button>
+    <button class="filter-btn" data-filter="neturiu">Neturiu</button>
+    <button class="filter-btn" data-filter="neparuostas">Neparuostas</button>
+    <button class="filter-btn" data-filter="paruostas">Paruostas</button>
+  </div>
+  <div class="stats">
+    <span id="stat-neturiu">0</span> Neturiu ·
+    <span id="stat-neparuostas">0</span> Neparuostas ·
+    <span id="stat-paruostas">0</span> Paruostas
+  </div>
+  <main class="container" id="app"></main>
+
+  <script>
+    const REGIONS = {
+      outlanders: { title: 'Keliautojai ir svečiai', chars: ['Traveler', 'Aloy', 'Skirk'] },
+      mondstadt: { title: 'Mondstadt', chars: ['Mona', 'Bennett', 'Dahlia', 'Diluc', 'Diona', 'Fischl', 'Razor', 'Venti', 'Albedo', 'Amber', 'Eula', 'Jean', 'Kaeya', 'Klee', 'Lisa', 'Mika', 'Noelle', 'Sucrose', 'Barbara', 'Rosaria', 'Durin', 'Varka'] },
+      liyue: { title: 'Liyue', chars: ['Baizhu', 'Beidou', 'Chongyun', 'Hu Tao', 'Xiangling', 'Qiqi', 'Shenhe', 'Xingqiu', 'Xinyan', 'Yanfei', 'Yaoyao', 'Yelan', 'Gaming', 'Yun Jin', 'Ganyu', 'Xianyun', 'Xiao', 'Zhongli', 'Zibai', 'Keqing', 'Ningguang', 'Lan Yan', 'Tartaglia'] },
+      inazuma: { title: 'Inazuma', chars: ['Itto', 'Gorou', 'Kazuha', 'Ayaka', 'Ayato', 'Kirara', 'Sara', 'Shinobu', 'Yoimiya', 'Raiden Shogun', 'Kokomi', 'Sayu', 'Heizou', 'Thoma', 'Yae Miko', 'Mizuki'] },
+      sumeru: { title: 'Sumeru', chars: ['Alhaitham', 'Candace', 'Collei', 'Cyno', 'Dehya', 'Dori', 'Faruzan', 'Kaveh', 'Layla', 'Nahida', 'Nilou', 'Sethos', 'Tighnari', 'Wanderer'] },
+      fontaine: { title: 'Fontaine', chars: ['Arlecchino', 'Charlotte', 'Chevreuse', 'Chiori', 'Clorinde', 'Emilie', 'Escoffier', 'Furina', 'Navia', 'Neuvillette', 'Sigewinne', 'Wriothesley', 'Freminet', 'Lynette', 'Lyney'] },
+      natlan: { title: 'Natlan', chars: ['Chasca', 'Citlali', 'Iansan', 'Ifa', 'Kachina', 'Kinich', 'Mavuika', 'Mualani', 'Ororon', 'Varesa', 'Xilonen'] },
+      nodkrai: { title: 'Nod-Krai', chars: ['Aino', 'Columbina', 'Illuga', 'Ineffa', 'Jahoda', 'Flins', 'Lauma', 'Nefer', 'Linnea'] }
+    };
+
+    const GITHUB_ICON = 'https://raw.githubusercontent.com/kgirtxd/Genshin-Assets/master/CharacterIcon/';
+    const JMP_BLUE = 'https://genshin.jmp.blue/characters/';
+    const API_GENSHIN = 'https://api.genshin.dev/characters/';
+    const nameToSlug = (name) => {
+      const map = {
+        'Traveler': 'traveler-anemo', 'Aloy': 'aloy', 'Skirk': 'skirk', 'Durin': 'durin',
+        'Raiden Shogun': 'raiden', 'Yae Miko': 'yae-miko', 'Ayaka': 'ayaka', 'Ayato': 'ayato',
+        'Kazuha': 'kazuha', 'Itto': 'arataki-itto', 'Sara': 'sara', 'Shinobu': 'kuki-shinobu',
+        'Yoimiya': 'yoimiya', 'Kokomi': 'kokomi', 'Heizou': 'shikanoin-heizou', 'Thoma': 'thoma',
+        'Gorou': 'gorou', 'Kirara': 'kirara', 'Chiori': 'chiori', 'Mizuki': 'yumemizuki-mizuki',
+        'Xiangling': 'xiangling', 'Xingqiu': 'xingqiu', 'Yun Jin': 'yun-jin', 'Hu Tao': 'hu-tao',
+        'Ganyu': 'ganyu', 'Xiao': 'xiao', 'Zhongli': 'zhongli', 'Shenhe': 'shenhe', 'Yelan': 'yelan',
+        'Yaoyao': 'yaoyao', 'Baizhu': 'baizhu', 'Xianyun': 'xianyun', 'Gaming': 'gaming',
+        'Lan Yan': 'lan-yan', 'Zibai': 'zibai', 'Albedo': 'albedo', 'Fischl': 'fischl',
+        'Sucrose': 'sucrose', 'Diona': 'diona', 'Bennett': 'bennett', 'Noelle': 'noelle',
+        'Jean': 'jean', 'Lisa': 'lisa', 'Amber': 'amber', 'Kaeya': 'kaeya', 'Barbara': 'barbara',
+        'Razor': 'razor', 'Venti': 'venti', 'Klee': 'klee', 'Diluc': 'diluc', 'Mona': 'mona',
+        'Eula': 'eula', 'Rosaria': 'rosaria', 'Mika': 'mika', 'Varka': 'varka', 'Ningguang': 'ningguang',
+        'Beidou': 'beidou', 'Xinyan': 'xinyan', 'Keqing': 'keqing', 'Qiqi': 'qiqi',
+        'Chongyun': 'chongyun', 'Yanfei': 'yanfei', 'Collei': 'collei', 'Dori': 'dori',
+        'Tighnari': 'tighnari', 'Nilou': 'nilou', 'Cyno': 'cyno', 'Candace': 'candace',
+        'Nahida': 'nahida', 'Layla': 'layla', 'Wanderer': 'wanderer', 'Faruzan': 'faruzan',
+        'Alhaitham': 'alhaitham', 'Dehya': 'dehya', 'Kaveh': 'kaveh', 'Lyney': 'lyney',
+        'Lynette': 'lynette', 'Freminet': 'freminet', 'Neuvillette': 'neuvillette',
+        'Wriothesley': 'wriothesley', 'Furina': 'furina', 'Charlotte': 'charlotte',
+        'Navia': 'navia', 'Chevreuse': 'chevreuse', 'Clorinde': 'clorinde', 'Sethos': 'sethos',
+        'Sigewinne': 'sigewinne', 'Emilie': 'emilie', 'Escoffier': 'escoffier',
+        'Arlecchino': 'arlecchino', 'Tartaglia': 'tartaglia', 'Dahlia': 'dahlia', 'Linnea': 'linnea',
+        'Chasca': 'chasca',
+        'Citlali': 'citlali', 'Iansan': 'iansan', 'Ifa': 'ifa', 'Kachina': 'kachina',
+        'Kinich': 'kinich', 'Mavuika': 'mavuika', 'Mualani': 'mualani', 'Ororon': 'ororon',
+        'Varesa': 'varesa', 'Xilonen': 'xilonen', 'Aino': 'aino', 'Columbina': 'columbina',
+        'Illuga': 'illuga', 'Ineffa': 'ineffa', 'Jahoda': 'jahoda', 'Flins': 'flins',
+        'Lauma': 'lauma', 'Nefer': 'nefer'
+      };
+      return map[name] || name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    };
+    const nameToGitHubIcon = (name) => {
+      const map = {
+        'Amber': 'ambor', 'Alhaitham': 'alhatham', 'Baizhu': 'baizhuer', 'Noelle': 'noel',
+        'Lyney': 'liney', 'Lynette': 'linette', 'Heizou': 'heizo', 'Hu Tao': 'hutao',
+        'Thoma': 'tohma', 'Raiden Shogun': 'shougun', 'Yae Miko': 'yae', 'Yanfei': 'feiyan',
+        'Traveler': 'players', 'Itto': 'itto', 'Sara': 'sara', 'Shinobu': 'shinobu'
+      };
+      const base = map[name];
+      if (base) return GITHUB_ICON + base + '_icon.png';
+      const slug = nameToSlug(name);
+      const file = slug.replace(/-/g, '_');
+      return GITHUB_ICON + file + '_icon.png';
+    };
+
+    const PLACEHOLDER_IMG = GITHUB_ICON + 'players_icon.png';
+
+    /* Personazai, kuriems rodoma neteisinga ikona – Fandom wiki ikonos (teisingi failo pavadinimai) */
+    const FANDOM_ICON = (fileName) => 'https://genshin-impact.fandom.com/wiki/Special:FilePath/' + encodeURIComponent(fileName + '.png');
+    const CHARACTER_ICON_OVERRIDES = {
+      'Traveler': [JMP_BLUE + 'traveler-anemo/icon', GITHUB_ICON + 'players_icon.png'],
+      'Skirk': [FANDOM_ICON('Skirk Icon')],
+      'Varka': [FANDOM_ICON('Varka Icon')],
+      'Zibai': [FANDOM_ICON('Zibai Icon')],
+      'Escoffier': [FANDOM_ICON('Escoffier Icon')],
+      'Mizuki': [FANDOM_ICON('Yumemizuki Mizuki Icon')],
+      'Lan Yan': [FANDOM_ICON('Lan Yan Icon')],
+      'Durin': [FANDOM_ICON('Durin Icon')],
+      'Aino': [FANDOM_ICON('Aino Icon')],
+      'Columbina': [FANDOM_ICON('Columbina Icon')],
+      'Ineffa': [FANDOM_ICON('Ineffa Icon')],
+      'Jahoda': [FANDOM_ICON('Jahoda Icon')],
+      'Flins': [FANDOM_ICON('Flins Icon')],
+      'Lauma': [FANDOM_ICON('Lauma Icon')],
+      'Nefer': [FANDOM_ICON('Nefer Icon')],
+      'Illuga': [FANDOM_ICON('Illuga Icon')],
+      'Chasca': [FANDOM_ICON('Chasca Icon')],
+      'Citlali': [FANDOM_ICON('Citlali Icon')],
+      'Iansan': [FANDOM_ICON('Iansan Icon')],
+      'Ifa': [FANDOM_ICON('Ifa Icon')],
+      'Mavuika': [FANDOM_ICON('Mavuika Icon')],
+      'Ororon': [FANDOM_ICON('Ororon Icon')],
+      'Varesa': [FANDOM_ICON('Varesa Icon')],
+      'Xilonen': [FANDOM_ICON('Xilonen Icon')],
+      'Dahlia': [FANDOM_ICON('Dahlia Icon')],
+      'Linnea': [FANDOM_ICON('Linnea Icon')]
+    };
+
+    function getCharacterImageUrls(name) {
+      const overrides = CHARACTER_ICON_OVERRIDES[name];
+      const slug = nameToSlug(name);
+      const defaults = [
+        JMP_BLUE + slug + '/icon',
+        API_GENSHIN + slug + '/icon',
+        nameToGitHubIcon(name)
+      ];
+      if (overrides && overrides.length) return [...overrides, ...defaults];
+      return defaults;
+    }
+
+    let state = JSON.parse(localStorage.getItem('genshin_state') || '{}');
+
+    const DEFAULT_NEPARUOSTAS = { s: 'neparuostas', artifaktai: false, talantai: false, lygis: false, ginklas: false };
+
+    function saveState() {
+      localStorage.setItem('genshin_state', JSON.stringify(state));
+      updateStats();
+    }
+
+    function getState(name) {
+      const v = state[name];
+      if (v === undefined || v === null) return 'neturiu';
+      if (typeof v === 'string') return v;
+      if (v && v.s === 'neparuostas') return 'neparuostas';
+      return 'neturiu';
+    }
+
+    function getNeparuostasDetails(name) {
+      const v = state[name];
+      if (v && typeof v === 'object' && v.s === 'neparuostas')
+        return { ...DEFAULT_NEPARUOSTAS, ...v };
+      return { ...DEFAULT_NEPARUOSTAS };
+    }
+
+    function setState(name, value) {
+      if (value === 'neparuostas') {
+        state[name] = { ...DEFAULT_NEPARUOSTAS };
+      } else {
+        state[name] = value;
+      }
+      saveState();
+      updateCardUI(name);
+    }
+
+    function setNeparuostasCheck(name, key, checked) {
+      const details = getNeparuostasDetails(name);
+      details[key] = checked;
+      state[name] = details;
+      if (details.artifaktai && details.talantai && details.lygis && details.ginklas) {
+        state[name] = 'paruostas';
+      }
+      saveState();
+      updateCardUI(name);
+    }
+
+    function updateCardUI(name) {
+      const card = document.querySelector(`[data-char="${name}"]`);
+      if (!card) return;
+      const value = getState(name);
+      card.className = 'card state-' + value;
+      card.querySelectorAll('.state-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = card.querySelector(`.state-btn.${value}`);
+      if (activeBtn) activeBtn.classList.add('active');
+      const checksWrap = card.querySelector('.neparuostas-checks');
+      if (checksWrap) {
+        if (value === 'neparuostas') {
+          checksWrap.classList.remove('hidden');
+          const d = getNeparuostasDetails(name);
+          ['artifaktai', 'talantai', 'lygis', 'ginklas'].forEach(k => {
+            const cb = card.querySelector(`.nep-check[data-key="${k}"]`);
+            if (cb) cb.checked = d[k];
+          });
+        } else {
+          checksWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    function updateStats() {
+      let n = { neturiu: 0, neparuostas: 0, paruostas: 0 };
+      Object.keys(REGIONS).forEach(rid => {
+        REGIONS[rid].chars.forEach(name => {
+          const s = getState(name);
+          if (n[s] !== undefined) n[s]++;
+        });
+      });
+      document.getElementById('stat-neturiu').textContent = n.neturiu;
+      document.getElementById('stat-neparuostas').textContent = n.neparuostas;
+      document.getElementById('stat-paruostas').textContent = n.paruostas;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      app.innerHTML = '';
+      Object.entries(REGIONS).forEach(([regionId, region]) => {
+        const section = document.createElement('section');
+        section.innerHTML = `<h2 class="region-title">${region.title}</h2><div class="grid"></div>`;
+        const grid = section.querySelector('.grid');
+        region.chars.forEach(name => {
+          const urls = getCharacterImageUrls(name).concat(PLACEHOLDER_IMG);
+          const currentState = getState(name);
+          const card = document.createElement('div');
+          card.className = 'card state-' + currentState;
+          card.dataset.char = name;
+          const neparDetails = getNeparuostasDetails(name);
+          const neparHidden = currentState !== 'neparuostas' ? ' hidden' : '';
+          card.innerHTML = `
+            <div class="card-img">
+              <img loading="lazy" src="${urls[0]}" alt="${name}" data-urls='${JSON.stringify(urls)}' data-idx="0" onerror="var img=this,u=JSON.parse(img.dataset.urls||'[]');var n=parseInt(img.dataset.idx,10)+1;img.dataset.idx=n;img.src=n<u.length?u[n]:u[u.length-1];">
+            </div>
+            <div class="card-body">
+              <div class="card-name">${name}</div>
+              <div class="card-buttons">
+                <div class="state-row">
+                  <button class="state-btn neturiu ${currentState === 'neturiu' ? 'active' : ''}" data-state="neturiu">Neturiu</button>
+                  <button class="state-btn neparuostas ${currentState === 'neparuostas' ? 'active' : ''}" data-state="neparuostas">Nepar.</button>
+                  <button class="state-btn paruostas ${currentState === 'paruostas' ? 'active' : ''}" data-state="paruostas">Paruost.</button>
+                </div>
+                <div class="neparuostas-checks${neparHidden}">
+                  <label><input type="checkbox" class="nep-check" data-key="artifaktai" ${neparDetails.artifaktai ? 'checked' : ''}> Artifaktai</label>
+                  <label><input type="checkbox" class="nep-check" data-key="talantai" ${neparDetails.talantai ? 'checked' : ''}> Talantai</label>
+                  <label><input type="checkbox" class="nep-check" data-key="lygis" ${neparDetails.lygis ? 'checked' : ''}> Lygis</label>
+                  <label><input type="checkbox" class="nep-check" data-key="ginklas" ${neparDetails.ginklas ? 'checked' : ''}> Ginklas</label>
+                </div>
+              </div>
+            </div>
+          `;
+          card.querySelectorAll('.state-btn').forEach(btn => {
+            btn.addEventListener('click', () => setState(name, btn.dataset.state));
+          });
+          card.querySelectorAll('.nep-check').forEach(cb => {
+            cb.addEventListener('change', () => setNeparuostasCheck(name, cb.dataset.key, cb.checked));
+          });
+          grid.appendChild(card);
+        });
+        app.appendChild(section);
+      });
+      updateStats();
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const filter = btn.dataset.filter;
+          document.querySelectorAll('.card').forEach(card => {
+            const s = getState(card.dataset.char);
+            card.classList.toggle('hidden', filter !== 'all' && s !== filter);
+          });
+        });
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

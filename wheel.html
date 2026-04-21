@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0618">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Genshin — Колесо удачи</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Rajdhani:wght@500;600;700&display=swap');
+    :root {
+      --bg-deep: #05030a;
+      --bg: #0a0618;
+      --card: rgba(16, 10, 32, 0.92);
+      --card-edge: rgba(124, 58, 237, 0.22);
+      --gold: #e8c547;
+      --gold-dim: #a67c1a;
+      --cyan: #22d3ee;
+      --cyan-dim: #0891b2;
+      --violet: #a78bfa;
+      --magenta: #e879f9;
+      --text: #f0e8ff;
+      --muted: #8b8aa8;
+      --border: rgba(139, 92, 246, 0.35);
+      --border-glow: rgba(34, 211, 238, 0.5);
+      --danger: #fb7185;
+      --scroll-track: #080510;
+      --scroll-thumb: #6d28d9;
+      --scroll-thumb-hover: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Rajdhani', system-ui, sans-serif;
+      font-weight: 500;
+      background: var(--bg-deep);
+      color: var(--text);
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      overflow-x: hidden;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 120% 70% at 50% -25%, rgba(139, 92, 246, 0.35), transparent 50%),
+        radial-gradient(ellipse 80% 50% at 100% 10%, rgba(232, 121, 249, 0.12), transparent 45%),
+        radial-gradient(ellipse 70% 45% at 0% 40%, rgba(34, 211, 238, 0.08), transparent 40%),
+        radial-gradient(ellipse 90% 60% at 50% 100%, rgba(76, 29, 149, 0.25), transparent 55%),
+        linear-gradient(180deg, #0c0618 0%, #080510 40%, #0a0512 100%);
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42vh;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(to top, rgba(5, 3, 12, 0.97) 0%, transparent 100%),
+        repeating-linear-gradient(90deg, transparent 0, transparent 48px, rgba(40, 25, 70, 0.12) 48px, rgba(40, 25, 70, 0.12) 50px);
+      opacity: 0.9;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+    .panel-home {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1rem 2rem;
+      gap: 1.25rem;
+    }
+    .panel-home[hidden] {
+      display: none !important;
+    }
+    .home-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .home-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .home-card {
+      font-family: inherit;
+      text-align: left;
+      padding: 1.1rem 1.15rem;
+      border-radius: 6px;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      background: linear-gradient(135deg, rgba(35, 22, 65, 0.75) 0%, rgba(12, 8, 28, 0.9) 100%);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .home-card:hover {
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.2);
+      transform: translateY(-2px);
+    }
+    .home-card:active {
+      transform: scale(0.99);
+    }
+    .home-card strong {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      color: #fdf4ff;
+      margin-bottom: 0.35rem;
+      text-shadow: 0 0 16px rgba(167, 139, 250, 0.45);
+    }
+    .home-card span {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .screen-app[hidden] {
+      display: none !important;
+    }
+    .screen-app {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+    .btn-back {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      align-self: flex-start;
+      margin: 0.5rem 0.75rem 0;
+      padding: 0.45rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      background: rgba(8, 5, 20, 0.75);
+      color: var(--cyan);
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .btn-back:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+    header {
+      text-align: center;
+      padding: 1rem 1.1rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(20, 12, 40, 0.65) 0%, rgba(8, 5, 18, 0.3) 100%);
+      box-shadow: 0 4px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(167, 139, 250, 0.12);
+    }
+    header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #eef3ff;
+      text-shadow:
+        0 0 24px rgba(34, 211, 238, 0.65),
+        0 0 48px rgba(139, 92, 246, 0.45),
+        0 2px 0 rgba(10, 5, 20, 0.8);
+    }
+    header p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      letter-spacing: 0.04em;
+    }
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 5, 18, 0.55);
+      backdrop-filter: blur(8px);
+    }
+    .tabs button {
+      flex: 1;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      padding: 0.9rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: color 0.2s, box-shadow 0.2s, text-shadow 0.2s;
+    }
+    .tabs button:hover {
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
+    }
+    .tabs button.active {
+      color: #fdf4ff;
+      border-bottom-color: var(--cyan);
+      text-shadow: 0 0 16px rgba(167, 139, 250, 0.8), 0 0 28px rgba(34, 211, 238, 0.4);
+      box-shadow: inset 0 -12px 24px -12px rgba(34, 211, 238, 0.25);
+    }
+    .panel { display: none; flex: 1; flex-direction: column; padding: 1rem; gap: 1rem; min-height: 0; }
+    .panel.active { display: flex; }
+    #panelSettings.panel.active {
+      flex: 1;
+      min-height: 0;
+    }
+    .wheel-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+    }
+    .wheel-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+    .wheel-hint {
+      width: 100%;
+      max-width: 28rem;
+    }
+    .wheel-wrap {
+      position: relative;
+      width: min(92vw, 360px);
+      height: min(92vw, 360px);
+      min-width: 200px;
+      min-height: 200px;
+      margin: 0.5rem auto 0;
+      filter: drop-shadow(0 0 28px rgba(124, 58, 237, 0.35)) drop-shadow(0 0 40px rgba(34, 211, 238, 0.15));
+    }
+    #wheelCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 2px rgba(167, 139, 250, 0.35),
+        0 0 0 5px rgba(15, 8, 30, 0.9),
+        0 0 32px rgba(139, 92, 246, 0.4),
+        inset 0 0 60px rgba(0, 0, 0, 0.35);
+    }
+    .pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 24px solid var(--cyan);
+      filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.95)) drop-shadow(0 0 18px rgba(167, 139, 250, 0.6));
+      z-index: 2;
+    }
+    .spin-row { text-align: center; padding: 0.5rem 0 1rem; }
+    .btn-primary {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.95rem 2.6rem;
+      border-radius: 4px;
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: linear-gradient(165deg, rgba(34, 211, 238, 0.35) 0%, rgba(109, 40, 217, 0.55) 50%, rgba(15, 8, 30, 0.95) 100%);
+      color: #f8fafc;
+      cursor: pointer;
+      box-shadow:
+        0 0 24px rgba(34, 211, 238, 0.35),
+        0 4px 20px rgba(76, 29, 149, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 32px rgba(34, 211, 238, 0.5),
+        0 6px 28px rgba(124, 58, 237, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: grayscale(0.4);
+    }
+    .hint { text-align: center; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+    .settings-block {
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, 0.12) 3px, rgba(0, 0, 0, 0.12) 4px),
+        linear-gradient(165deg, rgba(22, 14, 45, 0.95) 0%, rgba(10, 6, 22, 0.98) 100%);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(34, 211, 238, 0.08),
+        0 12px 48px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(167, 139, 250, 0.1);
+    }
+    .settings-block > :not(.settings-scroll) {
+      flex-shrink: 0;
+    }
+    .settings-block h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #eef3ff;
+      margin-bottom: 0.75rem;
+      text-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+    }
+    .settings-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: min(70vh, 620px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6px 6px 22px 4px;
+      margin-right: 0;
+      box-sizing: border-box;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+    .settings-scroll::-webkit-scrollbar {
+      width: 9px;
+    }
+    .settings-scroll::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+      border-radius: 10px;
+      margin: 4px 0 8px 0;
+    }
+    .settings-scroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #a78bfa 0%, var(--scroll-thumb) 45%, #4c1d95 100%);
+      border-radius: 10px;
+      border: 2px solid var(--scroll-track);
+      min-height: 48px;
+      box-shadow: 0 0 8px rgba(167, 139, 250, 0.4);
+    }
+    .settings-scroll::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, var(--gold) 0%, var(--scroll-thumb-hover) 100%);
+      border-color: #1a0f2e;
+    }
+    .settings-scroll::-webkit-scrollbar-corner {
+      background: var(--scroll-track);
+    }
+    .global-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .global-toolbar button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.52rem 0.9rem;
+      border-radius: 4px;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      background: rgba(12, 8, 28, 0.85);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(76, 29, 149, 0.25);
+      transition: border-color 0.2s, box-shadow 0.2s, color 0.2s;
+    }
+    .global-toolbar button:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+    }
+    .region-section {
+      margin-bottom: 1.35rem;
+    }
+    .region-section:last-child {
+      margin-bottom: 0.35rem;
+    }
+    .region-head {
+      margin-bottom: 0.55rem;
+    }
+    .region-title-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font-family: 'Cinzel', serif;
+      font-size: 0.98rem;
+      color: #f5e9ff;
+      font-weight: 600;
+      text-shadow: 0 0 18px rgba(167, 139, 250, 0.45);
+      padding: 0.5rem 0.65rem;
+      margin: 0;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 4px;
+      background: linear-gradient(90deg, rgba(40, 25, 75, 0.55) 0%, rgba(12, 8, 28, 0.4) 100%);
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, color 0.2s, background 0.2s;
+    }
+    .region-title-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+      color: #ffffff;
+    }
+    .region-title-btn:active {
+      transform: scale(0.995);
+    }
+    .region-title-btn:focus-visible {
+      outline: 2px solid rgba(34, 211, 238, 0.8);
+      outline-offset: 2px;
+    }
+    .char-grid {
+      counter-reset: tech;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 0.65rem;
+      padding: 4px 2px 8px;
+    }
+    .char-tile {
+      position: relative;
+      border-radius: 2px;
+      overflow: hidden;
+      border: 1px solid rgba(100, 80, 140, 0.45);
+      cursor: pointer;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 5px),
+        linear-gradient(180deg, rgba(35, 20, 65, 0.9) 0%, rgba(12, 8, 28, 0.95) 100%);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .char-tile::before {
+      counter-increment: tech;
+      content: '// ' counter(tech);
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 0.45rem;
+      font-family: ui-monospace, 'Cascadia Mono', monospace;
+      color: rgba(147, 197, 253, 0.65);
+      z-index: 4;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+    .char-tile:hover {
+      transform: translateY(-2px);
+    }
+    .char-tile.on {
+      border-color: rgba(34, 211, 238, 0.75);
+      box-shadow:
+        0 0 0 1px rgba(167, 139, 250, 0.4),
+        0 0 20px rgba(34, 211, 238, 0.25),
+        0 4px 16px rgba(76, 29, 149, 0.35);
+    }
+    .char-tile.off {
+      opacity: 0.48;
+      border-color: rgba(60, 55, 85, 0.5);
+      filter: saturate(0.65);
+    }
+    .char-tile img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+    }
+    .char-tile .name {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 0.38rem 0.2rem 0.42rem;
+      line-height: 1.15;
+      color: #e8e4f5;
+      letter-spacing: 0.02em;
+      background: linear-gradient(to top, rgba(5, 3, 15, 0.95), transparent);
+    }
+    .char-tile .check {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 2px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: rgba(5, 3, 15, 0.82);
+      color: var(--cyan);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.25);
+      z-index: 3;
+    }
+    .char-tile.on .check { color: var(--gold); border-color: rgba(232, 197, 71, 0.5); }
+    .char-tile.off .check { opacity: 0.55; color: var(--muted); border-color: rgba(80, 80, 100, 0.4); }
+    .region-only-grid .char-tile::before {
+      display: none;
+    }
+    .region-tile-visual {
+      width: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: linear-gradient(145deg, rgba(60, 40, 100, 0.9) 0%, rgba(15, 8, 35, 0.95) 100%);
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 12, 0.82);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: linear-gradient(165deg, rgba(28, 18, 55, 0.98) 0%, rgba(10, 6, 22, 0.99) 100%);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      border-radius: 8px;
+      padding: 1.5rem;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow:
+        0 0 0 1px rgba(34, 211, 238, 0.15),
+        0 24px 80px rgba(0, 0, 0, 0.65),
+        0 0 48px rgba(124, 58, 237, 0.25);
+    }
+    .modal h3 {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .modal .winner-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      color: #fef3c7;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+      text-shadow: 0 0 24px rgba(232, 197, 71, 0.55), 0 0 40px rgba(34, 211, 238, 0.3);
+    }
+    .modal .winner-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: radial-gradient(ellipse at center, rgba(40, 25, 80, 0.5) 0%, #06040f 100%);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      margin-bottom: 1.25rem;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+    .modal .btn-ok {
+      width: 100%;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      padding: 0.88rem;
+      border-radius: 4px;
+      border: 1px solid rgba(232, 197, 71, 0.45);
+      background: linear-gradient(180deg, #e8c547 0%, #a67c1a 100%);
+      color: #140a08;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(232, 197, 71, 0.35);
+      transition: filter 0.2s;
+    }
+    .modal .btn-ok:hover {
+      filter: brightness(1.08);
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--danger);
+      font-size: 0.9rem;
+      padding: 1.25rem;
+      text-shadow: 0 0 12px rgba(251, 113, 133, 0.35);
+    }
+
+    @media (min-width: 600px) and (max-width: 899.98px) {
+      .app {
+        max-width: min(760px, 94vw);
+        padding-left: 1.15rem;
+        padding-right: 1.15rem;
+      }
+      .wheel-wrap {
+        width: min(380px, 78vw);
+        height: min(380px, 78vw);
+      }
+    }
+
+    @media (min-width: 900px) {
+      body::before {
+        opacity: 1;
+        background:
+          radial-gradient(ellipse 120% 65% at 50% -20%, rgba(139, 92, 246, 0.4), transparent 52%),
+          radial-gradient(ellipse 70% 50% at 100% 15%, rgba(232, 121, 249, 0.14), transparent 45%),
+          radial-gradient(ellipse 60% 45% at 0% 35%, rgba(34, 211, 238, 0.1), transparent 42%),
+          radial-gradient(ellipse 100% 55% at 50% 105%, rgba(76, 29, 149, 0.35), transparent 55%),
+          linear-gradient(180deg, #0c0618 0%, #080510 55%, #0a0618 100%);
+      }
+      .app {
+        max-width: min(1240px, 96vw);
+        padding-left: clamp(1rem, 3vw, 2.5rem);
+        padding-right: clamp(1rem, 3vw, 2.5rem);
+        padding-bottom: 1.5rem;
+      }
+      header {
+        padding: 1.1rem 1.5rem;
+        border-radius: 0 0 18px 18px;
+        border: 1px solid var(--border);
+        border-top: none;
+        background: linear-gradient(180deg, rgba(28, 18, 52, 0.88) 0%, rgba(10, 6, 20, 0.5) 100%);
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45), 0 0 40px rgba(124, 58, 237, 0.12);
+      }
+      header h1 { font-size: 1.45rem; }
+      header p { font-size: 0.88rem; }
+      .tabs {
+        border-radius: 14px;
+        margin-top: 0.75rem;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+      }
+      .tabs button {
+        font-size: 0.95rem;
+        padding: 1rem 1.25rem;
+      }
+      .panel {
+        padding: 1.35rem 0.25rem;
+        gap: 1.25rem;
+      }
+      .wheel-layout {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(1.5rem, 4vw, 3rem);
+        padding: 0.5rem 0 1rem;
+      }
+      .wheel-main {
+        width: auto;
+      }
+      .wheel-hint {
+        flex: 1 1 280px;
+        max-width: 380px;
+        margin: 0;
+        text-align: left;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        padding: 1rem 1.25rem;
+        background: linear-gradient(165deg, rgba(22, 14, 45, 0.75) 0%, rgba(8, 5, 18, 0.85) 100%);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        border-radius: 6px;
+        box-shadow: inset 0 1px 0 rgba(34, 211, 238, 0.08), 0 8px 32px rgba(0, 0, 0, 0.35);
+      }
+      .wheel-wrap {
+        width: min(420px, 36vw);
+        height: min(420px, 36vw);
+        max-width: 440px;
+        max-height: 440px;
+        margin-top: 0;
+      }
+      .pointer {
+        border-left-width: 16px;
+        border-right-width: 16px;
+        border-top-width: 26px;
+        top: -8px;
+      }
+      .spin-row { padding: 0.75rem 0 0; }
+      .btn-primary {
+        font-size: 1.1rem;
+        padding: 1rem 2.75rem;
+      }
+      .settings-block {
+        padding: 1.35rem 1.5rem;
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      }
+      .settings-block h2 { font-size: 0.95rem; }
+      .settings-scroll {
+        max-height: min(72vh, 680px);
+        padding-bottom: 26px;
+      }
+      .char-grid {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        gap: 0.75rem;
+      }
+      .region-title-btn { font-size: 1.08rem; padding: 0.55rem 0.75rem; }
+      .global-toolbar button {
+        font-size: 0.88rem;
+        padding: 0.55rem 1rem;
+      }
+      .modal {
+        max-width: 400px;
+        padding: 1.75rem;
+        border-radius: 22px;
+      }
+      .modal .winner-name { font-size: 1.65rem; }
+      .modal .winner-img { max-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="panelHome" class="panel-home">
+      <p class="home-title">Genshin Impact</p>
+      <div class="home-cards">
+        <button type="button" class="home-card" data-mode="characters">
+          <strong>Персонажи</strong>
+          <span>Колесо со всеми героями: регионы, портреты, как сейчас.</span>
+        </button>
+        <button type="button" class="home-card" data-mode="bosses">
+          <strong>Боссы</strong>
+          <span>То же колесо и настройки, но набор — боссы открытого мира и сюжета.</span>
+        </button>
+        <button type="button" class="home-card" data-mode="regions">
+          <strong>Регионы</strong>
+          <span>Только регионы Тейвата: на колесе — русские названия, без списка персонажей.</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="screenApp" class="screen-app" hidden>
+    <button type="button" class="btn-back" id="btnBack">← На главную</button>
+    <header>
+      <h1 id="appTitle">Колесо удачи</h1>
+      <p id="appSubtitle">Genshin Impact</p>
+    </header>
+    <nav class="tabs">
+      <button type="button" id="tabWheel" class="active">Колесо</button>
+      <button type="button" id="tabSettings">Настройки</button>
+    </nav>
+
+    <section id="panelWheel" class="panel active">
+      <div id="emptyWheel" class="empty-state" style="display:none;"></div>
+      <div class="wheel-layout" id="wheelLayout">
+        <div class="wheel-main">
+          <div class="wheel-wrap" id="wheelBox">
+            <div class="pointer" aria-hidden="true"></div>
+            <canvas id="wheelCanvas" width="360" height="360" aria-label="Колесо фортуны"></canvas>
+          </div>
+          <div class="spin-row">
+            <button type="button" class="btn-primary" id="btnSpin">Крутить</button>
+          </div>
+        </div>
+        <p class="hint wheel-hint" id="wheelHint">Нажмите «Крутить», чтобы выбрать случайного персонажа из текущего набора в настройках.</p>
+      </div>
+    </section>
+
+    <section id="panelSettings" class="panel">
+      <div class="settings-block">
+        <h2 id="settingsBlockTitle">Персонажи по регионам</h2>
+        <p class="hint" id="settingsBlockIntro" style="margin-bottom:0.75rem;text-align:left;">Приглушённая карточка — не в колесе. Неоновая рамка — участвует. Нажмите на название региона, чтобы включить или исключить всех персонажей этого региона.</p>
+        <div class="global-toolbar">
+          <button type="button" id="globalEnableAll">Включить всех</button>
+          <button type="button" id="globalDisableAll">Исключить всех</button>
+        </div>
+        <div class="settings-scroll" id="settingsRegions"></div>
+      </div>
+      <p class="hint" id="settingsFooterHint">Имена персонажей остаются на английском, как в игре. Остальной интерфейс — на русском.</p>
+    </section>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal">
+      <h3 id="resultTitle">Результат</h3>
+      <div class="winner-name" id="resultName"></div>
+      <img class="winner-img" id="resultImg" alt="" />
+      <button type="button" class="btn-ok" id="btnOk">Хорошо</button>
+    </div>
+  </div>
+
+  <script>
+    const RU = {
+      emptyPool: 'Никого не осталось в колесе — включите хотя бы одного персонажа в настройках.',
+      emptyBoss: 'Нет боссов в колесе — отметьте хотя бы одного в настройках.',
+      emptyRegion: 'Нет регионов в колесе — включите хотя бы один регион в настройках.',
+      spin: 'Крутить',
+      spinning: '…',
+    };
+
+    const UI_BY_MODE = {
+      characters: {
+        subtitle: 'Случайный персонаж',
+        settingsTitle: 'Персонажи по регионам',
+        settingsIntro:
+          'Приглушённая карточка — не в колесе. Неоновая рамка — участвует. Нажмите на название региона, чтобы включить или исключить всех персонажей этого региона.',
+        footerHint: 'Имена персонажей остаются на английском, как в игре. Остальной интерфейс — на русском.',
+        wheelHint: 'Нажмите «Крутить», чтобы выбрать случайного персонажа из текущего набора в настройках.',
+      },
+      bosses: {
+        subtitle: 'Случайный босс',
+        settingsTitle: 'Боссы по регионам',
+        settingsIntro:
+          'Те же правила: карточка с неоном — в колесе. Боссы сгруппированы по региону, где они встречаются в игре. Нажмите на название региона, чтобы включить или исключить всех боссов этого региона. Имена боссов — на английском.',
+        footerHint: 'Список боссов приближён к игре; иконки подгружаются из вики, при ошибке показывается запасной значок.',
+        wheelHint: 'Нажмите «Крутить», чтобы выбрать случайного босса из отмеченных в настройках.',
+      },
+      regions: {
+        subtitle: 'Случайный регион',
+        settingsTitle: 'Регионы Тейвата',
+        settingsIntro:
+          'На колесе — только русские названия регионов. Нажмите на карточку региона, чтобы включить или исключить его из колеса.',
+        footerHint: 'Результат — название региона на русском, как в списке выше.',
+        wheelHint: 'Нажмите «Крутить», чтобы случайно выбрать один из включённых регионов.',
+      },
+    };
+
+    /** Порядок секций в настройках персонажей (включая путешественников). */
+    const CHARACTER_REGION_ORDER = [
+      'outlanders', 'mondstadt', 'liyue', 'inazuma', 'sumeru', 'fontaine', 'natlan', 'nodkrai',
+    ];
+
+    /** Только географические регионы для режима «Регионы» (без «Путешественники и гости»). */
+    const REGION_ORDER = [
+      'mondstadt', 'liyue', 'inazuma', 'sumeru', 'fontaine', 'natlan', 'nodkrai', 'snezhnaya',
+    ];
+
+    const REGION_META = {
+      outlanders: { ru: 'Путешественники и гости' },
+      mondstadt: { ru: 'Мондштадт' },
+      liyue: { ru: 'Ли Юэ' },
+      inazuma: { ru: 'Инадзума' },
+      sumeru: { ru: 'Сумеру' },
+      fontaine: { ru: 'Фонтейн' },
+      natlan: { ru: 'Натлан' },
+      snezhnaya: { ru: 'Снежная' },
+      nodkrai: { ru: 'Нод-Край' },
+    };
+
+    const REGIONS = {
+      outlanders: { chars: ['Traveler', 'Aloy', 'Skirk'] },
+      mondstadt: { chars: ['Mona', 'Bennett', 'Dahlia', 'Diluc', 'Diona', 'Fischl', 'Razor', 'Venti', 'Albedo', 'Amber', 'Eula', 'Jean', 'Kaeya', 'Klee', 'Lisa', 'Mika', 'Noelle', 'Sucrose', 'Barbara', 'Rosaria', 'Durin', 'Varka'] },
+      liyue: { chars: ['Baizhu', 'Beidou', 'Chongyun', 'Hu Tao', 'Xiangling', 'Qiqi', 'Shenhe', 'Xingqiu', 'Xinyan', 'Yanfei', 'Yaoyao', 'Yelan', 'Gaming', 'Yun Jin', 'Ganyu', 'Xianyun', 'Xiao', 'Zhongli', 'Zibai', 'Keqing', 'Ningguang', 'Lan Yan', 'Tartaglia'] },
+      inazuma: { chars: ['Itto', 'Gorou', 'Kazuha', 'Ayaka', 'Ayato', 'Kirara', 'Sara', 'Shinobu', 'Yoimiya', 'Raiden Shogun', 'Kokomi', 'Sayu', 'Heizou', 'Thoma', 'Yae Miko', 'Mizuki'] },
+      sumeru: { chars: ['Alhaitham', 'Candace', 'Collei', 'Cyno', 'Dehya', 'Dori', 'Faruzan', 'Kaveh', 'Layla', 'Nahida', 'Nilou', 'Sethos', 'Tighnari', 'Wanderer'] },
+      fontaine: { chars: ['Arlecchino', 'Charlotte', 'Chevreuse', 'Chiori', 'Clorinde', 'Emilie', 'Escoffier', 'Furina', 'Navia', 'Neuvillette', 'Sigewinne', 'Wriothesley', 'Freminet', 'Lynette', 'Lyney'] },
+      natlan: { chars: ['Chasca', 'Citlali', 'Iansan', 'Ifa', 'Kachina', 'Kinich', 'Mavuika', 'Mualani', 'Ororon', 'Varesa', 'Xilonen'] },
+      nodkrai: { chars: ['Aino', 'Columbina', 'Illuga', 'Ineffa', 'Jahoda', 'Flins', 'Lauma', 'Nefer', 'Linnea'] },
+    };
+
+    /**
+     * Боссы по региону арены (еженедельные и обычные ~40 resin).
+     * Полные английские имена как в клиенте; без дубликатов одного и того же боя под разными названиями.
+     */
+    const BOSS_BY_REGION = {
+      mondstadt: [
+        'Andrius',
+        'Watcher: Fallen Vigil',
+        'The Game Before the Gate',
+        'Anemo Hypostasis',
+        'Electro Hypostasis',
+        'Cryo Regisvine',
+        'Cryo Hypostasis',
+      ],
+      liyue: [
+        'Childe',
+        'Azhdaha',
+        'Geo Hypostasis',
+        'Pyro Regisvine',
+        'Oceanid',
+        'Primo Geovishap',
+        'Ruin Serpent',
+        'Solitary Suanni',
+      ],
+      inazuma: [
+        'La Signora',
+        'Raiden Shogun',
+        'Hydro Hypostasis',
+        'Pyro Hypostasis',
+        'Maguu Kenki',
+        'Golden Wolflord',
+        'Thunder Manifestation',
+        'Bathysmal Vishap Herd',
+      ],
+      sumeru: [
+        'Scaramouche',
+        'Guardian of Apep',
+        'Jadeplume Terrorshroom',
+        'Dendro Hypostasis',
+        'Electro Regisvine',
+        'Algorithm of Semi-Intransient Matrix of Overseer Network',
+        'Aeonblight Drake',
+        'Setekh Wenut',
+        'Iniquitous Baptist',
+      ],
+      fontaine: [
+        'All-Devouring Narwhal',
+        'The Knave',
+        'Icewind Suite',
+        'Emperor of Fire and Iron',
+        'Experimental Field Generator',
+        'Millennial Pearl Seahorse',
+        'Hydro Tulpa',
+        'Statue of Marble and Brass',
+      ],
+      natlan: [
+        'Lord of Eroded Primal Fire',
+        'Wayward Hermetic Spiritspeaker',
+        'Holawaqa Ngoubou',
+        'Lava Dragon Statue',
+        'Kongamato',
+        'Tenebrous Papilla',
+        'Secret Source Automaton: Configuration Device',
+        'Secret Source Automaton: Overseer Device',
+        'Secret Source Automaton: Hunter-Seeker',
+      ],
+      nodkrai: [
+        'Heretic of the False Moon',
+        'Knuckle Duckle',
+        'Frostnight Herra',
+        'Lord of the Hidden Depths: Whisperer of Nightmares',
+        'Radiant Moonfly',
+        'Radiant Moongecko',
+        'Super-Heavy Landrover: Mechanized Fortress',
+      ],
+    };
+
+    function allBossNames() {
+      const s = new Set();
+      Object.values(BOSS_BY_REGION).forEach(list => list.forEach(b => s.add(b)));
+      return Array.from(s).sort((a, b) => a.localeCompare(b));
+    }
+
+    const GITHUB_ICON = 'https://raw.githubusercontent.com/kgirtxd/Genshin-Assets/master/CharacterIcon/';
+    const JMP_BLUE = 'https://genshin.jmp.blue/characters/';
+    const API_GENSHIN = 'https://api.genshin.dev/characters/';
+    const nameToSlug = (name) => {
+      const map = {
+        'Traveler': 'traveler-anemo', 'Aloy': 'aloy', 'Skirk': 'skirk', 'Durin': 'durin',
+        'Raiden Shogun': 'raiden', 'Yae Miko': 'yae-miko', 'Ayaka': 'ayaka', 'Ayato': 'ayato',
+        'Kazuha': 'kazuha', 'Itto': 'arataki-itto', 'Sara': 'sara', 'Shinobu': 'kuki-shinobu',
+        'Yoimiya': 'yoimiya', 'Kokomi': 'kokomi', 'Heizou': 'shikanoin-heizou', 'Thoma': 'thoma',
+        'Gorou': 'gorou', 'Kirara': 'kirara', 'Chiori': 'chiori', 'Mizuki': 'yumemizuki-mizuki',
+        'Xiangling': 'xiangling', 'Xingqiu': 'xingqiu', 'Yun Jin': 'yun-jin', 'Hu Tao': 'hu-tao',
+        'Ganyu': 'ganyu', 'Xiao': 'xiao', 'Zhongli': 'zhongli', 'Shenhe': 'shenhe', 'Yelan': 'yelan',
+        'Yaoyao': 'yaoyao', 'Baizhu': 'baizhu', 'Xianyun': 'xianyun', 'Gaming': 'gaming',
+        'Lan Yan': 'lan-yan', 'Zibai': 'zibai', 'Albedo': 'albedo', 'Fischl': 'fischl',
+        'Sucrose': 'sucrose', 'Diona': 'diona', 'Bennett': 'bennett', 'Noelle': 'noelle',
+        'Jean': 'jean', 'Lisa': 'lisa', 'Amber': 'amber', 'Kaeya': 'kaeya', 'Barbara': 'barbara',
+        'Razor': 'razor', 'Venti': 'venti', 'Klee': 'klee', 'Diluc': 'diluc', 'Mona': 'mona',
+        'Eula': 'eula', 'Rosaria': 'rosaria', 'Mika': 'mika', 'Varka': 'varka', 'Ningguang': 'ningguang',
+        'Beidou': 'beidou', 'Xinyan': 'xinyan', 'Keqing': 'keqing', 'Qiqi': 'qiqi',
+        'Chongyun': 'chongyun', 'Yanfei': 'yanfei', 'Collei': 'collei', 'Dori': 'dori',
+        'Tighnari': 'tighnari', 'Nilou': 'nilou', 'Cyno': 'cyno', 'Candace': 'candace',
+        'Nahida': 'nahida', 'Layla': 'layla', 'Wanderer': 'wanderer', 'Faruzan': 'faruzan',
+        'Alhaitham': 'alhaitham', 'Dehya': 'dehya', 'Kaveh': 'kaveh', 'Lyney': 'lyney',
+        'Lynette': 'lynette', 'Freminet': 'freminet', 'Neuvillette': 'neuvillette',
+        'Wriothesley': 'wriothesley', 'Furina': 'furina', 'Charlotte': 'charlotte',
+        'Navia': 'navia', 'Chevreuse': 'chevreuse', 'Clorinde': 'clorinde', 'Sethos': 'sethos',
+        'Sigewinne': 'sigewinne', 'Emilie': 'emilie', 'Escoffier': 'escoffier',
+        'Arlecchino': 'arlecchino', 'Tartaglia': 'tartaglia', 'Dahlia': 'dahlia', 'Linnea': 'linnea',
+        'Chasca': 'chasca',
+        'Citlali': 'citlali', 'Iansan': 'iansan', 'Ifa': 'ifa', 'Kachina': 'kachina',
+        'Kinich': 'kinich', 'Mavuika': 'mavuika', 'Mualani': 'mualani', 'Ororon': 'ororon',
+        'Varesa': 'varesa', 'Xilonen': 'xilonen', 'Aino': 'aino', 'Columbina': 'columbina',
+        'Illuga': 'illuga', 'Ineffa': 'ineffa', 'Jahoda': 'jahoda', 'Flins': 'flins',
+        'Lauma': 'lauma', 'Nefer': 'nefer'
+      };
+      return map[name] || name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    };
+    const nameToGitHubIcon = (name) => {
+      const map = {
+        'Amber': 'ambor', 'Alhaitham': 'alhatham', 'Baizhu': 'baizhuer', 'Noelle': 'noel',
+        'Lyney': 'liney', 'Lynette': 'linette', 'Heizou': 'heizo', 'Hu Tao': 'hutao',
+        'Thoma': 'tohma', 'Raiden Shogun': 'shougun', 'Yae Miko': 'yae', 'Yanfei': 'feiyan',
+        'Traveler': 'players', 'Itto': 'itto', 'Sara': 'sara', 'Shinobu': 'shinobu'
+      };
+      const base = map[name];
+      if (base) return GITHUB_ICON + base + '_icon.png';
+      const slug = nameToSlug(name);
+      const file = slug.replace(/-/g, '_');
+      return GITHUB_ICON + file + '_icon.png';
+    };
+    const PLACEHOLDER_IMG = GITHUB_ICON + 'players_icon.png';
+    const FANDOM_ICON = (fileName) => 'https://genshin-impact.fandom.com/wiki/Special:FilePath/' + encodeURIComponent(fileName + '.png');
+    const CHARACTER_ICON_OVERRIDES = {
+      'Traveler': [JMP_BLUE + 'traveler-anemo/icon', GITHUB_ICON + 'players_icon.png'],
+      'Skirk': [FANDOM_ICON('Skirk Icon')],
+      'Varka': [FANDOM_ICON('Varka Icon')],
+      'Zibai': [FANDOM_ICON('Zibai Icon')],
+      'Escoffier': [FANDOM_ICON('Escoffier Icon')],
+      'Mizuki': [FANDOM_ICON('Yumemizuki Mizuki Icon')],
+      'Lan Yan': [FANDOM_ICON('Lan Yan Icon')],
+      'Durin': [FANDOM_ICON('Durin Icon')],
+      'Aino': [FANDOM_ICON('Aino Icon')],
+      'Columbina': [FANDOM_ICON('Columbina Icon')],
+      'Ineffa': [FANDOM_ICON('Ineffa Icon')],
+      'Jahoda': [FANDOM_ICON('Jahoda Icon')],
+      'Flins': [FANDOM_ICON('Flins Icon')],
+      'Lauma': [FANDOM_ICON('Lauma Icon')],
+      'Nefer': [FANDOM_ICON('Nefer Icon')],
+      'Illuga': [FANDOM_ICON('Illuga Icon')],
+      'Chasca': [FANDOM_ICON('Chasca Icon')],
+      'Citlali': [FANDOM_ICON('Citlali Icon')],
+      'Iansan': [FANDOM_ICON('Iansan Icon')],
+      'Ifa': [FANDOM_ICON('Ifa Icon')],
+      'Mavuika': [FANDOM_ICON('Mavuika Icon')],
+      'Ororon': [FANDOM_ICON('Ororon Icon')],
+      'Varesa': [FANDOM_ICON('Varesa Icon')],
+      'Xilonen': [FANDOM_ICON('Xilonen Icon')],
+      'Dahlia': [FANDOM_ICON('Dahlia Icon')],
+      'Linnea': [FANDOM_ICON('Linnea Icon')]
+    };
+
+    function getCharacterImageUrls(name) {
+      const overrides = CHARACTER_ICON_OVERRIDES[name];
+      const slug = nameToSlug(name);
+      const defaults = [
+        JMP_BLUE + slug + '/icon',
+        API_GENSHIN + slug + '/icon',
+        nameToGitHubIcon(name)
+      ];
+      if (overrides && overrides.length) return [...overrides, ...defaults];
+      return defaults;
+    }
+
+    function allCharacterNames() {
+      const s = new Set();
+      Object.values(REGIONS).forEach(r => r.chars.forEach(c => s.add(c)));
+      return Array.from(s).sort((a, b) => a.localeCompare(b));
+    }
+
+    const STORAGE_UNIFIED = 'genshin_wheel_unified_v1';
+    const STORAGE_KEY_LEGACY_V2 = 'genshin_wheel_settings_v2';
+    const STORAGE_KEY_LEGACY = 'genshin_wheel_settings_v1';
+
+    function migrateFromV1(p) {
+      const all = allCharacterNames();
+      if (!p || typeof p !== 'object') return { disabled: [] };
+      if (p.mode === 'pick' && Array.isArray(p.picked)) {
+        const keep = new Set(p.picked);
+        return { disabled: all.filter(n => !keep.has(n)) };
+      }
+      if (p.mode === 'region' && p.regionId && REGIONS[p.regionId]) {
+        const keep = new Set(REGIONS[p.regionId].chars);
+        return { disabled: all.filter(n => !keep.has(n)) };
+      }
+      return { disabled: [] };
+    }
+
+    function normalizeBossDisabledIds(list) {
+      if (!Array.isArray(list)) return [];
+      const mapped = list
+        .filter(Boolean)
+        .map(id => (id === 'Contemplator: Fallen Guardian' ? 'Watcher: Fallen Vigil' : id));
+      return [...new Set(mapped)];
+    }
+
+    function loadUnified() {
+      try {
+        const raw = localStorage.getItem(STORAGE_UNIFIED);
+        if (raw) {
+          const p = JSON.parse(raw);
+          const ro = Array.isArray(p.regionOnlyDisabled)
+            ? [...new Set(p.regionOnlyDisabled.filter(Boolean).filter(id => REGION_ORDER.includes(id)))]
+            : [];
+          return {
+            charDisabled: Array.isArray(p.charDisabled) ? [...new Set(p.charDisabled.filter(Boolean))] : [],
+            bossDisabled: normalizeBossDisabledIds(p.bossDisabled),
+            regionOnlyDisabled: ro,
+          };
+        }
+      } catch (e) {}
+      try {
+        const raw2 = localStorage.getItem(STORAGE_KEY_LEGACY_V2);
+        if (raw2) {
+          const p = JSON.parse(raw2);
+          if (Array.isArray(p.disabled)) {
+            const u = {
+              charDisabled: [...new Set(p.disabled.filter(Boolean))],
+              bossDisabled: [],
+              regionOnlyDisabled: [],
+            };
+            try {
+              localStorage.setItem(STORAGE_UNIFIED, JSON.stringify(u));
+            } catch (e2) {}
+            return u;
+          }
+        }
+        const raw1 = localStorage.getItem(STORAGE_KEY_LEGACY);
+        if (raw1) {
+          const s = migrateFromV1(JSON.parse(raw1));
+          const u = {
+            charDisabled: s.disabled || [],
+            bossDisabled: [],
+            regionOnlyDisabled: [],
+          };
+          try {
+            localStorage.setItem(STORAGE_UNIFIED, JSON.stringify(u));
+          } catch (e2) {}
+          return u;
+        }
+      } catch (e) {}
+      return { charDisabled: [], bossDisabled: [], regionOnlyDisabled: [] };
+    }
+
+    function saveUnified(data) {
+      try {
+        localStorage.setItem(STORAGE_UNIFIED, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    let settingsData = loadUnified();
+    let appMode = 'characters';
+
+    function getDisabledRef() {
+      if (appMode === 'characters') return settingsData.charDisabled;
+      if (appMode === 'bosses') return settingsData.bossDisabled;
+      return settingsData.regionOnlyDisabled;
+    }
+    function persist() {
+      saveUnified(settingsData);
+    }
+
+    function isEntryOn(id) {
+      return !getDisabledRef().includes(id);
+    }
+    function toggleEntry(id) {
+      const list = getDisabledRef();
+      const i = list.indexOf(id);
+      if (i >= 0) list.splice(i, 1);
+      else list.push(id);
+      persist();
+    }
+    function setAllInRegion(regionId, on) {
+      const chars = REGIONS[regionId] ? REGIONS[regionId].chars : [];
+      const dis = new Set(settingsData.charDisabled);
+      if (on) chars.forEach(c => dis.delete(c));
+      else chars.forEach(c => dis.add(c));
+      settingsData.charDisabled = [...dis];
+      persist();
+    }
+    function regionAllEnabled(regionId) {
+      const chars = REGIONS[regionId] ? REGIONS[regionId].chars : [];
+      return chars.length > 0 && chars.every(c => !settingsData.charDisabled.includes(c));
+    }
+    function toggleRegion(regionId) {
+      setAllInRegion(regionId, !regionAllEnabled(regionId));
+    }
+    function setAllInBossGroup(regionId, on) {
+      const bosses = BOSS_BY_REGION[regionId] || [];
+      const dis = new Set(settingsData.bossDisabled);
+      if (on) bosses.forEach(b => dis.delete(b));
+      else bosses.forEach(b => dis.add(b));
+      settingsData.bossDisabled = [...dis];
+      persist();
+    }
+    function bossGroupAllEnabled(regionId) {
+      const bosses = BOSS_BY_REGION[regionId] || [];
+      return bosses.length > 0 && bosses.every(b => !settingsData.bossDisabled.includes(b));
+    }
+    function toggleBossGroup(regionId) {
+      setAllInBossGroup(regionId, !bossGroupAllEnabled(regionId));
+    }
+    function setGlobalAll(on) {
+      if (appMode === 'characters') {
+        settingsData.charDisabled = on ? [] : [...allCharacterNames()];
+      } else if (appMode === 'bosses') {
+        settingsData.bossDisabled = on ? [] : [...allBossNames()];
+      } else {
+        settingsData.regionOnlyDisabled = on ? [] : [...REGION_ORDER];
+      }
+      persist();
+    }
+    function applyModeUi() {
+      const u = UI_BY_MODE[appMode];
+      if (!u) return;
+      document.getElementById('appSubtitle').textContent = u.subtitle;
+      document.getElementById('settingsBlockTitle').textContent = u.settingsTitle;
+      document.getElementById('settingsBlockIntro').textContent = u.settingsIntro;
+      document.getElementById('settingsFooterHint').textContent = u.footerHint;
+      document.getElementById('wheelHint').textContent = u.wheelHint;
+    }
+
+    function getBossImageUrls(name) {
+      const F = (f) => 'https://genshin-impact.fandom.com/wiki/Special:FilePath/' + encodeURIComponent(f);
+      const STATIC = (path) => 'https://static.wikia.nocookie.net/gensin-impact/images/' + path;
+      const overrides = {
+        'Guardian of Apep': [
+          F('Guardian of Apep Icon.png'),
+          F('Guardian_of_Apep_Icon.png'),
+          F('Enemy Guardian of Apep Icon.png'),
+          STATIC('7/77/Guardian_of_Apep%27s_Oasis_Character_Card.png'),
+        ],
+        'Watcher: Fallen Vigil': [
+          'https://gensh.honeyhunterworld.com/img/m_24111101.webp',
+          F('Watcher Fallen Vigil Icon.png'),
+          F('Watcher:_Fallen_Vigil_Icon.png'),
+          F('Watcher of Fallen Vigil Icon.png'),
+        ],
+      };
+      const extra = overrides[name];
+      const base = [F(name + ' Icon.png'), F(name.replace(/\s+/g, '_') + '_Icon.png'), PLACEHOLDER_IMG];
+      return extra ? [...extra, ...base] : base;
+    }
+    let wheelRotation = 0;
+    let animating = false;
+    let activePool = [];
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const SIZE = 360;
+    canvas.width = SIZE * dpr;
+    canvas.height = SIZE * dpr;
+    ctx.scale(dpr, dpr);
+
+    const COLORS = ['#2a1f4e', '#352060', '#1e2f4a', '#3a1a52', '#243058', '#2d1850'];
+
+    function getPool() {
+      if (appMode === 'characters') {
+        return allCharacterNames().filter(n => !settingsData.charDisabled.includes(n));
+      }
+      if (appMode === 'bosses') {
+        return allBossNames().filter(n => !settingsData.bossDisabled.includes(n));
+      }
+      return REGION_ORDER.filter(id => !settingsData.regionOnlyDisabled.includes(id)).map(
+        id => REGION_META[id].ru
+      );
+    }
+
+    function drawWheel(names) {
+      const cx = SIZE / 2;
+      const cy = SIZE / 2;
+      const r = SIZE / 2 - 6;
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((wheelRotation * Math.PI) / 180);
+      const n = names.length;
+      if (n === 0) {
+        ctx.restore();
+        ctx.fillStyle = '#12081f';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      const slice = (2 * Math.PI) / n;
+      ctx.font = `600 ${Math.max(9, Math.min(14, 520 / n))}px Rajdhani, sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < n; i++) {
+        const a0 = i * slice - Math.PI / 2;
+        const a1 = (i + 1) * slice - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = COLORS[i % COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.4)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        const mid = (a0 + a1) / 2;
+        ctx.save();
+        ctx.rotate(mid);
+        ctx.fillStyle = '#eef3ff';
+        let label = names[i];
+        const maxChars = n > 20 ? 10 : 18;
+        if (label.length > maxChars) label = label.slice(0, maxChars - 1) + '…';
+        ctx.fillText(label, r - 10, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+      const hubR = 17;
+      const hg = ctx.createRadialGradient(cx, cy, 0, cx, cy, hubR);
+      hg.addColorStop(0, '#fde68a');
+      hg.addColorStop(0.45, '#e8c547');
+      hg.addColorStop(0.85, '#6366f1');
+      hg.addColorStop(1, '#312e81');
+      ctx.beginPath();
+      ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+      ctx.fillStyle = hg;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function updateWheelUI() {
+      activePool = getPool();
+      const empty = document.getElementById('emptyWheel');
+      const layout = document.getElementById('wheelLayout');
+      const box = document.getElementById('wheelBox');
+      const hint = document.getElementById('wheelHint');
+      const btn = document.getElementById('btnSpin');
+      if (activePool.length === 0) {
+        empty.style.display = 'block';
+        empty.textContent =
+          appMode === 'bosses' ? RU.emptyBoss : appMode === 'regions' ? RU.emptyRegion : RU.emptyPool;
+        if (layout) layout.style.display = 'none';
+        btn.disabled = true;
+        return;
+      }
+      empty.style.display = 'none';
+      if (layout) layout.style.display = '';
+      box.style.display = 'block';
+      hint.style.display = 'block';
+      btn.disabled = animating;
+      drawWheel(activePool);
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    /** Kuris segmentas (0..n-1) po rodykle, kai ratas pasuktas į wheelRotationDeg (kaip piešiant). */
+    function winnerIndexFromWheel(wheelRotationDeg, n) {
+      if (n <= 1) return 0;
+      const sliceDeg = 360 / n;
+      const L = ((270 - wheelRotationDeg) % 360 + 360) % 360;
+      const fromTop = (L + 90 + 360) % 360;
+      let idx = Math.floor(fromTop / sliceDeg);
+      if (idx >= n) idx = n - 1;
+      if (idx < 0) idx = 0;
+      return idx;
+    }
+
+    function spin() {
+      if (animating) return;
+      activePool = getPool();
+      if (activePool.length === 0) return;
+
+      const n = activePool.length;
+      const fullSpins = 5 + Math.floor(Math.random() * 4);
+      const randomExtraDeg = Math.random() * 360;
+      const start = wheelRotation;
+      const targetRotation = start + fullSpins * 360 + randomExtraDeg;
+
+      animating = true;
+      document.getElementById('btnSpin').disabled = true;
+      document.getElementById('btnSpin').textContent = RU.spinning;
+
+      const travel = targetRotation - start;
+      const duration = 4200 + Math.random() * 800;
+      const t0 = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        wheelRotation = start + travel * easeOutCubic(t);
+        drawWheel(activePool);
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          wheelRotation = ((targetRotation % 360) + 360) % 360;
+          drawWheel(activePool);
+          const winnerIndex = winnerIndexFromWheel(wheelRotation, n);
+          animating = false;
+          document.getElementById('btnSpin').disabled = false;
+          document.getElementById('btnSpin').textContent = RU.spin;
+          showResult(activePool[winnerIndex]);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function showResult(name) {
+      const titleEl = document.getElementById('resultTitle');
+      if (appMode === 'characters') titleEl.textContent = 'Выпал персонаж';
+      else if (appMode === 'bosses') titleEl.textContent = 'Выпал босс';
+      else titleEl.textContent = 'Регион';
+      document.getElementById('resultName').textContent = name;
+      const img = document.getElementById('resultImg');
+      if (appMode === 'regions') {
+        img.style.display = 'none';
+        document.getElementById('overlay').classList.add('open');
+        return;
+      }
+      img.style.display = '';
+      const urls =
+        appMode === 'characters'
+          ? getCharacterImageUrls(name).concat(PLACEHOLDER_IMG)
+          : getBossImageUrls(name);
+      img.alt = name;
+      img.dataset.urls = JSON.stringify(urls);
+      img.dataset.idx = '0';
+      img.src = urls[0];
+      img.onerror = function () {
+        const u = JSON.parse(this.dataset.urls || '[]');
+        let i = parseInt(this.dataset.idx, 10) + 1;
+        this.dataset.idx = String(i);
+        this.src = i < u.length ? u[i] : u[u.length - 1];
+      };
+      document.getElementById('overlay').classList.add('open');
+    }
+
+    function closeResult() {
+      document.getElementById('overlay').classList.remove('open');
+    }
+
+    function renderSettingsRegions() {
+      const container = document.getElementById('settingsRegions');
+      if (!container) return;
+      container.innerHTML = '';
+      CHARACTER_REGION_ORDER.forEach(regionId => {
+        const region = REGIONS[regionId];
+        if (!region) return;
+        const section = document.createElement('section');
+        section.className = 'region-section';
+        const head = document.createElement('div');
+        head.className = 'region-head';
+        const titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.className = 'region-title-btn';
+        titleBtn.textContent = REGION_META[regionId] ? REGION_META[regionId].ru : regionId;
+        titleBtn.setAttribute(
+          'aria-label',
+          (REGION_META[regionId] ? REGION_META[regionId].ru : regionId) +
+            ': переключить всех персонажей региона'
+        );
+        titleBtn.addEventListener('click', () => {
+          toggleRegion(regionId);
+          renderSettingsRegions();
+          updateWheelUI();
+        });
+        head.appendChild(titleBtn);
+        const grid = document.createElement('div');
+        grid.className = 'char-grid';
+        region.chars.forEach(name => {
+          const urls = getCharacterImageUrls(name).concat(PLACEHOLDER_IMG);
+          const on = isEntryOn(name);
+          const tile = document.createElement('div');
+          tile.className = 'char-tile' + (on ? ' on' : ' off');
+          tile.dataset.name = name;
+          tile.innerHTML = `
+            <img loading="lazy" src="${urls[0]}" alt="" data-urls='${JSON.stringify(urls)}' data-idx="0" />
+            <span class="check">${on ? '✓' : '✕'}</span>
+            <div class="name">${name}</div>
+          `;
+          const img = tile.querySelector('img');
+          img.onerror = function () {
+            const u = JSON.parse(this.dataset.urls || '[]');
+            let i = parseInt(this.dataset.idx, 10) + 1;
+            this.dataset.idx = String(i);
+            this.src = i < u.length ? u[i] : u[u.length - 1];
+          };
+          tile.addEventListener('click', () => {
+            toggleEntry(name);
+            const nowOn = isEntryOn(name);
+            tile.className = 'char-tile' + (nowOn ? ' on' : ' off');
+            tile.querySelector('.check').textContent = nowOn ? '✓' : '✕';
+            updateWheelUI();
+          });
+          grid.appendChild(tile);
+        });
+        section.appendChild(head);
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+    }
+
+    function renderBossSettings() {
+      const container = document.getElementById('settingsRegions');
+      if (!container) return;
+      container.innerHTML = '';
+      REGION_ORDER.forEach(regionId => {
+        const bosses = BOSS_BY_REGION[regionId];
+        if (!bosses || !bosses.length) return;
+        const section = document.createElement('section');
+        section.className = 'region-section';
+        const head = document.createElement('div');
+        head.className = 'region-head';
+        const titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.className = 'region-title-btn';
+        titleBtn.textContent = REGION_META[regionId] ? REGION_META[regionId].ru : regionId;
+        titleBtn.addEventListener('click', () => {
+          toggleBossGroup(regionId);
+          renderBossSettings();
+          updateWheelUI();
+        });
+        head.appendChild(titleBtn);
+        const grid = document.createElement('div');
+        grid.className = 'char-grid';
+        bosses.forEach(name => {
+          const urls = getBossImageUrls(name);
+          const on = isEntryOn(name);
+          const tile = document.createElement('div');
+          tile.className = 'char-tile' + (on ? ' on' : ' off');
+          tile.innerHTML = `
+            <img loading="lazy" src="${urls[0]}" alt="" data-urls='${JSON.stringify(urls)}' data-idx="0" />
+            <span class="check">${on ? '✓' : '✕'}</span>
+            <div class="name">${name}</div>
+          `;
+          const img = tile.querySelector('img');
+          img.onerror = function () {
+            const u = JSON.parse(this.dataset.urls || '[]');
+            let i = parseInt(this.dataset.idx, 10) + 1;
+            this.dataset.idx = String(i);
+            this.src = i < u.length ? u[i] : u[u.length - 1];
+          };
+          tile.addEventListener('click', () => {
+            toggleEntry(name);
+            const nowOn = isEntryOn(name);
+            tile.className = 'char-tile' + (nowOn ? ' on' : ' off');
+            tile.querySelector('.check').textContent = nowOn ? '✓' : '✕';
+            updateWheelUI();
+          });
+          grid.appendChild(tile);
+        });
+        section.appendChild(head);
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+    }
+
+    function renderRegionOnlySettings() {
+      const container = document.getElementById('settingsRegions');
+      if (!container) return;
+      container.innerHTML = '';
+      const grid = document.createElement('div');
+      grid.className = 'char-grid region-only-grid';
+      REGION_ORDER.forEach(regionId => {
+        const label = REGION_META[regionId] ? REGION_META[regionId].ru : regionId;
+        const on = isEntryOn(regionId);
+        const abbr = label
+          .split(/\s+/)
+          .map(w => w[0])
+          .join('')
+          .slice(0, 3);
+        const tile = document.createElement('div');
+        tile.className = 'char-tile region-tile' + (on ? ' on' : ' off');
+        tile.innerHTML = `
+          <div class="region-tile-visual">${abbr}</div>
+          <span class="check">${on ? '✓' : '✕'}</span>
+          <div class="name">${label}</div>
+        `;
+        tile.addEventListener('click', () => {
+          toggleEntry(regionId);
+          const nowOn = isEntryOn(regionId);
+          tile.className = 'char-tile region-tile' + (nowOn ? ' on' : ' off');
+          tile.querySelector('.check').textContent = nowOn ? '✓' : '✕';
+          updateWheelUI();
+        });
+        grid.appendChild(tile);
+      });
+      container.appendChild(grid);
+    }
+
+    function renderSettingsForMode() {
+      if (appMode === 'characters') renderSettingsRegions();
+      else if (appMode === 'bosses') renderBossSettings();
+      else renderRegionOnlySettings();
+    }
+
+    document.getElementById('globalEnableAll').addEventListener('click', () => {
+      setGlobalAll(true);
+      renderSettingsForMode();
+      updateWheelUI();
+    });
+    document.getElementById('globalDisableAll').addEventListener('click', () => {
+      setGlobalAll(false);
+      renderSettingsForMode();
+      updateWheelUI();
+    });
+
+    document.getElementById('btnSpin').addEventListener('click', spin);
+    document.getElementById('btnOk').addEventListener('click', closeResult);
+    document.getElementById('overlay').addEventListener('click', e => {
+      if (e.target.id === 'overlay') closeResult();
+    });
+
+    document.getElementById('tabWheel').addEventListener('click', () => {
+      document.getElementById('tabWheel').classList.add('active');
+      document.getElementById('tabSettings').classList.remove('active');
+      document.getElementById('panelWheel').classList.add('active');
+      document.getElementById('panelSettings').classList.remove('active');
+      updateWheelUI();
+    });
+    document.getElementById('tabSettings').addEventListener('click', () => {
+      document.getElementById('tabSettings').classList.add('active');
+      document.getElementById('tabWheel').classList.remove('active');
+      document.getElementById('panelSettings').classList.add('active');
+      document.getElementById('panelWheel').classList.remove('active');
+      renderSettingsForMode();
+    });
+
+    document.querySelectorAll('.home-card').forEach(card => {
+      card.addEventListener('click', () => {
+        appMode = card.dataset.mode;
+        wheelRotation = 0;
+        document.getElementById('panelHome').hidden = true;
+        document.getElementById('screenApp').hidden = false;
+        applyModeUi();
+        renderSettingsForMode();
+        document.getElementById('tabWheel').classList.add('active');
+        document.getElementById('tabSettings').classList.remove('active');
+        document.getElementById('panelWheel').classList.add('active');
+        document.getElementById('panelSettings').classList.remove('active');
+        updateWheelUI();
+      });
+    });
+    document.getElementById('btnBack').addEventListener('click', () => {
+      document.getElementById('screenApp').hidden = true;
+      document.getElementById('panelHome').hidden = false;
+    });
+
+    updateWheelUI();
+  </script>
+</body>
+</html>
